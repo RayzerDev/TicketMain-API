@@ -82,4 +82,14 @@ class AuthController extends Controller
             ]
         ]);
     }
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Déconnecté avec succès',
+        ]);
+    }
 }
