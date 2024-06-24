@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Evenement;
 use Illuminate\Database\Seeder;
 
 class EvenementSeeder extends Seeder
@@ -12,7 +12,7 @@ class EvenementSeeder extends Seeder
      */
     public function run(): void
     {
-        EvenementSeeder::factory()
+        Evenement::factory()
             ->count(10)
             ->create();
     }

@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Lieu;
 use Illuminate\Database\Seeder;
 
 class LieuSeeder extends Seeder
@@ -12,7 +12,7 @@ class LieuSeeder extends Seeder
      */
     public function run(): void
     {
-        LieuSeeder::factory()
+        Lieu::factory()
             ->count(10)
             ->create();
     }

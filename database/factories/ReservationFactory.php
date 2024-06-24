@@ -25,7 +25,7 @@ class ReservationFactory extends Factory
             'date_res' => $this->faker->dateTime(),
             'nb_billets' => $this->faker->randomNumber(2),
             'montant' => $this->faker->randomFloat(2, 0, 999),
-            'statut' => $this->faker->word,
+            'statut' => $this->faker->randomElement(['EN_ATTENTE', 'PAYE', 'ANNULE', 'BILLET_EDITE']),
             'evenement_id' => $evenement->id,
             'client_id' => $client->id,
         ];
