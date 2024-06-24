@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('billet', function (Blueprint $table) {
-            $table->integer('quantite')->autoIncrement();
+            $table->integer('quantite');
             $table->integer('prix_id');
             $table->integer('reservation_id');
 
