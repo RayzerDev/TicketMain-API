@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('participant', function (Blueprint $table) {
             $table->integer('evenement_id');
             $table->integer('artiste_id');
+            $table->integer('ordre')->default(1);
 
             $table->foreign('evenement_id')->references('id')->on('evenement');
             $table->foreign('artiste_id')->references('id')->on('artiste');
