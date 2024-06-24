@@ -10,8 +10,8 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::prefix('clients')->group(function () {
-    Route::get('/', [ClientController::class, 'index'])->middleware('auth');
-    Route::get('/{id}', [ClientController::class, 'show'])->where('id', '[0-9]+');
+    Route::get('/', [ClientController::class, 'index'])->middleware('auth', 'isGestionnaire');
+    Route::get('/{id}', [ClientController::class, 'show'])->where('id', '[0-9]+')->middleware('auth', 'isGestionnaire');
 });
 
 Route::controller(AuthController::class)->group(function () {
