@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ClientController;
+use App\Http\Controllers\AuthController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -9,6 +10,11 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::prefix('clients')->group(function () {
-    Route::get('/', [ClientController::class, 'index']);
+    Route::get('/', [ClientController::class, 'index'])->middleware('auth');
     Route::get('/{id}', [ClientController::class, 'show'])->where('id', '[0-9]+');
+});
+
+Route::controller(AuthController::class)->group(function () {
+    Route::post('login', 'login')->name('login');
+    Route::post('register', 'register')->name('register');
 });
