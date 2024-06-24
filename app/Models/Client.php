@@ -9,7 +9,9 @@ class Client extends Model
 {
     use HasFactory;
 
-protected $fillable = [
+    protected $table = 'client';
+
+    protected $fillable = [
         'nom',
         'prenom',
         'adresse',
@@ -17,7 +19,8 @@ protected $fillable = [
         'ville',
     ];
 
-    public function user() {
+    public function user()
+    {
         return $this->belongsTo(User::class);
     }
 
