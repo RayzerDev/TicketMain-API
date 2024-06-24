@@ -10,6 +10,10 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
+    const ROLE_ADMIN = "ADMIN";
+    const ROLE_GESTIONNAIRE = "GESTIONNAIRE";
+    const ROLE_ACTIF = "ACTIF";
+    const ROLE_NON_ACTIF = "NON_ACTIF";
 
     /**
      * The attributes that are mass assignable.
@@ -20,6 +24,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role'
     ];
 
     /**
