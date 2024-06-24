@@ -12,6 +12,7 @@ Route::get('/user', function (Request $request) {
 Route::prefix('clients')->group(function () {
     Route::get('/', [ClientController::class, 'index'])->middleware('auth', 'isGestionnaire');
     Route::get('/{id}', [ClientController::class, 'show'])->where('id', '[0-9]+')->middleware('auth', 'isGestionnaire');
+    Route::put('/{id}', [ClientController::class, 'update'])->where('id', '[0-9]+')->middleware('auth', 'isGestionnaire');
 });
 
 Route::controller(AuthController::class)->group(function () {
