@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Requests\ClientUserRequest;
 use App\Models\Client;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ClientResource;
@@ -19,4 +20,11 @@ class ClientController extends Controller
         return new ClientResource(Client::findOrFail($id));
     }
 
+    public function update(ClientUserRequest $request, int $id): ClientResource
+    {
+        $client = Client::findOrFail($id);
+        $client->update($request->validated());
+
+        return new ClientResource($client);
+    }
 }
