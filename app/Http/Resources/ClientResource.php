@@ -19,7 +19,7 @@ class ClientResource extends JsonResource
             'nom' => $this->nom,
             'prenom' => $this->prenom,
             'email' => $this->user->email,
-            'username' => $this->user->name,
+            'name' => $this->user->name,
             'role' => $this->user->role,
             'adresse' => $this->adresse,
             'code_postal' => $this->code_postal,
