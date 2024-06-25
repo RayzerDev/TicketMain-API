@@ -4,18 +4,12 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 
-class User extends Authenticatable implements JWTSubject
+class User extends Authenticatable
 {
     use HasFactory, Notifiable;
-    const ROLE_ADMIN = "ADMIN";
-    const ROLE_GESTIONNAIRE = "GESTIONNAIRE";
-    const ROLE_ACTIF = "ACTIF";
-    const ROLE_NON_ACTIF = "NON_ACTIF";
 
     /**
      * The attributes that are mass assignable.
@@ -26,7 +20,6 @@ class User extends Authenticatable implements JWTSubject
         'name',
         'email',
         'password',
-        'role'
     ];
 
     /**
@@ -50,20 +43,5 @@ class User extends Authenticatable implements JWTSubject
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
-    }
-
-    public function client(): HasOne
-    {
-        return $this->hasOne(Client::class);
-    }
-
-    public function getJWTIdentifier(): int
-    {
-        return $this->getKey();
-    }
-
-    public function getJWTCustomClaims(): array
-    {
-        return [];
     }
 }
