@@ -2,11 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Models\Evenement;
 use App\Models\Lieu;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Evenement>
+ * @extends Factory<Evenement>
  */
 class EvenementFactory extends Factory
 {
@@ -20,6 +21,7 @@ class EvenementFactory extends Factory
         $lieu = Lieu::factory()->create();
         return [
             'titre' => $this->faker->sentence(4),
+            'type' => $this->faker->randomElement(['THEATRE', 'CINEMA', 'CONCERT', 'FESTIVAL', 'COMPETITION']),
             'description' => $this->faker->text,
             'date_event' => $this->faker->dateTimeBetween('now', '+1 year'),
             'lieu_id' => $lieu->id
