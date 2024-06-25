@@ -105,4 +105,21 @@ class AuthController extends Controller
             'message' => 'Déconnecté avec succès',
         ]);
     }
+
+    public function me(Request $request)
+    {
+        $user = Auth::user();
+
+        if ($user->client == null){
+            return response()->json([
+                'status' => 'success',
+                'user' => new UserResource($user),
+            ]);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'user' => new ClientResource($user->client),
+        ]);
+    }
 }
