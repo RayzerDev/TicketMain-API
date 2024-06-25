@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ClientUserRequest;
 use App\Http\Resources\ClientResource;
 use App\Http\Resources\UserResource;
+use App\Jobs\ProcessRegister;
 use App\Models\Client;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -71,6 +72,8 @@ class AuthController extends Controller
         ]);
 
         $token = Auth::login($user);
+
+        ProcessRegister::dispatch($client);
 
         return response()->json([
             'status' => 'success',
