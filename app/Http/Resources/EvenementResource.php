@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Evenement;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -17,9 +18,11 @@ class EvenementResource extends JsonResource
         return [
             'id' => $this->id,
             'titre' => $this->titre,
+            'type' => $this->type,
             'description' => $this->description,
             'date_event' => $this->date_event,
-            'lieu_id' => $this->lieu_id
+            'lieu' => new LieuResource($this->lieu),
+            'artistes' => ArtisteResource::collection($this->artistes),
         ];
     }
 }

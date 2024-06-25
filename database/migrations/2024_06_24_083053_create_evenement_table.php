@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('evenement', function (Blueprint $table) {
             $table->id();
             $table->string('titre');
+            $table->string('type');
             $table->string('description');
             $table->dateTime('date_event');
             $table->integer('lieu_id');
