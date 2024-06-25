@@ -22,9 +22,11 @@ class ClientUserRequest extends FormRequest
                 'ville' => 'required|string|max:20',
                 'email' => 'required|string|email|max:255|unique:users',
                 'password' => 'required|string|min:6',
+                'name' => 'string|between:5,50',
             ];
         }else {
             return [
+                'name' => 'required|string|between:5,50',
                 'nom' => 'required|string|between:5,50',
                 'prenom' => 'required|string|between:5,50',
                 'adresse' => 'required|string|max:255',

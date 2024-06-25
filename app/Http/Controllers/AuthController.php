@@ -77,7 +77,6 @@ class AuthController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'message' => 'Client créé avec succès',
             'client' => new ClientResource($client),
             'authorisation' => [
                 'token' => $token,
