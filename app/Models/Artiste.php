@@ -15,4 +15,9 @@ class Artiste extends Model
         'nom',
         'genre',
     ];
+
+    public function evenements()
+    {
+        return $this->belongsToMany(Evenement::class, 'participant');
+    }
 }
