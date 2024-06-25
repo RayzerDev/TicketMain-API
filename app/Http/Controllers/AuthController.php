@@ -46,7 +46,7 @@ class AuthController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'user' => new UserResource($user),
+            'client' => new ClientResource($user),
             'authorisation' => [
                 'token' => $token,
                 'type' => 'bearer',
