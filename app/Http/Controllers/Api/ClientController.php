@@ -17,7 +17,8 @@ class ClientController extends Controller
 
     public function show(int $id): ClientResource
     {
-        return new ClientResource(Client::findOrFail($id));
+        $client = Client::with(['user', 'reservations'])->findOrFail($id);
+        return new ClientResource($client, true);
     }
 
     public function update(ClientUserRequest $request, int $id): ClientResource
