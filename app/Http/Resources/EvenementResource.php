@@ -165,10 +165,10 @@ class EvenementResource extends JsonResource
 
     public static function indexLieux()
     {
-        $role = Auth::user()->role ?? null;
+        $role = Auth::user()->role;
 
         if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
-            return Lieu::all();
+            return LieuResource::collection(Lieu::all());
         }
         else {
             $returnData = array(
