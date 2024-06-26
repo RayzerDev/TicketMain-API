@@ -6,6 +6,7 @@ use App\Http\Requests\EvenementCreateRequest;
 use App\Models\Evenement;
 use App\Models\Participant;
 use App\Models\Prix;
+use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -61,6 +62,22 @@ class EvenementResource extends JsonResource
         }
 
         return EvenementResource::collection($evenements->get());
+    }
+
+    public static function detailsEvent(int $id)
+    {
+        $evenement = Evenement::findOrFail($id);
+
+        $reservations = Reservation::where('evenement_id', $id)
+            ->get();
+
+        $prix = Prix::where('evenement_id', $id)
+            ->first();
+
+        $places = $prix->nombre - $reservations->sum('nb_billets');
+        $evenement->places = $places;
+
+        return $evenement;
     }
 
     public static function createEvent(EvenementCreateRequest $request)
