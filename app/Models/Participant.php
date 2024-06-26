@@ -16,4 +16,13 @@ class Participant extends Model
         'artiste_id',
         'ordre',
     ];
+
+    public static function createParticipant($evenement_id, $artiste_id, $ordre)
+    {
+        $participant = new Participant();
+        $participant->evenement_id = $evenement_id;
+        $participant->artiste_id = $artiste_id;
+        $participant->ordre = $ordre;
+        $participant->save();
+    }
 }

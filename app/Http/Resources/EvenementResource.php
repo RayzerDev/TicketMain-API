@@ -3,6 +3,8 @@
 namespace App\Http\Resources;
 
 use App\Models\Evenement;
+use App\Models\Participant;
+use App\Models\Prix;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -57,6 +59,40 @@ class EvenementResource extends JsonResource
                     ->where('lieu_id', $lieu);
         }
 
-        return EvenementResource::collection($evenements->get());
+        return EvenementResource::collection(Evenement::all());
     }
+
+    public static function createEvent($request)
+    {
+        $evenement = new Evenement();
+        $evenement->titre = $request->titre;
+        $evenement->type = $request->type;
+        $evenement->description = $request->description;
+        $evenement->date_event = $request->date_event;
+        $evenement->lieu_id = $request->lieu_id;
+        $evenement->save();
+
+        if (isset($request->artistes)) {
+            if (is_array($request->artistes[0])) {
+                foreach($request->artistes as $artiste_id) {
+                    Participant::createParticipant($evenement->id, $artiste_id[0], $artiste_id[1]);
+                }
+            } else {
+                Participant::createParticipant($evenement->id, $request->artistes[0], $request->artistes[1]);
+            }
+        }
+
+        if (isset($request->prix)) {
+            if (is_array($request->prix[0])) {
+                foreach($request->prix as $dataPrix) {
+                    Prix::createPrix($evenement->id, $dataPrix[0], $dataPrix[1], $dataPrix[2]);
+                }
+            } else {
+                Prix::createPrix($evenement->id, $request->prix[0], $request->prix[1], $request->prix[2]);
+            }
+        }
+
+        return $evenement;
+    }
+
 }
