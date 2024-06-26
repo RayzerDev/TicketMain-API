@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\EvenementCreateRequest;
 use App\Http\Resources\EvenementResource;
-use App\Models\Evenement;
+use Illuminate\Http\Request;
 
 class EvenementController extends Controller
 {
@@ -31,5 +31,9 @@ class EvenementController extends Controller
 
     public function indexLieux() {
 
+    }
+
+    public function updatePrix(Request $request, int $id) {
+        return EvenementResource::updatePrix($request, $id);
     }
 }
