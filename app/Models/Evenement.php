@@ -13,6 +13,7 @@ class Evenement extends Model
 
     protected $fillable = [
         'titre',
+        'type',
         'description',
         'date_event',
         'lieu_id'
@@ -21,5 +22,13 @@ class Evenement extends Model
     public function lieu()
     {
         return $this->belongsTo(Lieu::class);
+    }
+
+    public function artistes()
+    {
+        return $this->belongsToMany(Artiste::class, 'participant')
+            ->as('participant')
+            ->withPivot('ordre')
+            ->orderBy('ordre');
     }
 }

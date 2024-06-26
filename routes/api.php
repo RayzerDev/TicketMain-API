@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ClientController;
+use App\Http\Controllers\Api\EvenementController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,4 +25,12 @@ Route::controller(AuthController::class)->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->middleware('auth');
     Route::get('me', [AuthController::class, 'me'])->middleware('auth');
     Route::put('me', [AuthController::class, 'update'])->middleware('auth');
+});
+
+Route::prefix('evenements')->group(function () {
+    Route::get('/', [EvenementController::class, 'index'])->name('evenements.index');
+    Route::get('/{id}', [EvenementController::class, 'details'])->name('evenements.details');
+    Route::get('/prix/{id}', [EvenementController::class, 'indexPrix'])->name('evenements.indexPrix');
+    Route::post('/', [EvenementController::class, 'store'])->name('evenements.store');
+    Route::put('/{id}', [EvenementController::class, 'update'])->name('evenements.update');
 });

@@ -16,7 +16,7 @@ class ArtisteResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'name' => $this->name,
+            'nom' => $this->nom,
             'genre' => $this->genre,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
