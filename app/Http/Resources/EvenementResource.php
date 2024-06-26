@@ -35,10 +35,10 @@ class EvenementResource extends JsonResource
         ];
     }
 
-    public static function index(EvenementCreateRequest $request)
+    public static function index()
     {
-        $type = $request->type;
-        $lieu = $request->lieu;
+        $type = $_GET['type'];
+        $lieu = $_GET['lieu'];
 
         $role = Auth::user()->role;
 
