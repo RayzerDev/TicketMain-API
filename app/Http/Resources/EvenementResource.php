@@ -165,7 +165,7 @@ class EvenementResource extends JsonResource
 
     public static function indexLieux()
     {
-        $role = Auth::user()->role;
+        $role = Auth::user()->role ?? null;
 
         if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
             return Lieu::all();
@@ -175,7 +175,7 @@ class EvenementResource extends JsonResource
                 'status' => 'error',
                 'message' => "Vous n'avez pas les droits"
             );
-            return Response::json($returnData, 500);
+            return response()->json($returnData, 500);
         }
     }
 
