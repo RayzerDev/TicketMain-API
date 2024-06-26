@@ -167,6 +167,22 @@ class EvenementResource extends JsonResource
     {
         $role = Auth::user()->role;
 
+        if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
+            return Lieu::all();
+        }
+        else {
+            $returnData = array(
+                'status' => 'error',
+                'message' => "Vous n'avez pas les droits"
+            );
+            return Response::json($returnData, 500);
+        }
+    }
+
+    public static function updatePrix(Request $request, int $id)
+    {
+        $role = Auth::user()->role;
+
         if ($role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
             $prix = Prix::findOrFail($id);
             $prix->categorie = $request->categorie;
