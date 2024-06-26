@@ -10,22 +10,22 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ClientController extends Controller
 {
-    public function index(): AnonymousResourceCollection
+    public function index()
     {
         return ClientResource::collection(Client::all());
     }
 
-    public function show(int $id): ClientResource
+    public function show(int $id)
     {
-        $client = Client::with(['user', 'reservations'])->findOrFail($id);
-        return new ClientResource($client, true);
+        $client = Client::with(['reservations'])->findOrFail($id);
+        return new ClientResource($client);
     }
 
-    public function update(ClientUserRequest $request, int $id): ClientResource
+    public function update(ClientUserRequest $request, int $id)
     {
         $client = Client::findOrFail($id);
         $client->update($request->validated());
 
-        return new ClientResource($client);
+        return new ClientResource($client->load('reservations'));
     }
 }
