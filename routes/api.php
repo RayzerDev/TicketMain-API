@@ -16,4 +16,5 @@ Route::controller(AuthController::class)->group(function () {
     Route::post('register', 'register')->name('register');
     Route::post('logout', [AuthController::class, 'logout'])->middleware('auth');
     Route::get('me', [AuthController::class, 'me'])->middleware('auth');
+    Route::put('me', [AuthController::class, 'update'])->middleware('auth');
 });
