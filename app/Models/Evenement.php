@@ -26,6 +26,9 @@ class Evenement extends Model
 
     public function artistes()
     {
-        return $this->belongsToMany(Artiste::class, 'participant');
+        return $this->belongsToMany(Artiste::class, 'participant')
+            ->as('participant')
+            ->withPivot('ordre')
+            ->orderBy('ordre');
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Http\Requests\EvenementCreateRequest;
 use App\Models\Evenement;
 use App\Models\Participant;
 use App\Models\Prix;
@@ -30,7 +31,7 @@ class EvenementResource extends JsonResource
         ];
     }
 
-    public static function index($request)
+    public static function index(EvenementCreateRequest $request)
     {
         $type = $request->type;
         $lieu = $request->lieu;
@@ -59,10 +60,10 @@ class EvenementResource extends JsonResource
                     ->where('lieu_id', $lieu);
         }
 
-        return EvenementResource::collection(Evenement::all());
+        return EvenementResource::collection($evenements->get());
     }
 
-    public static function createEvent($request)
+    public static function createEvent(EvenementCreateRequest $request)
     {
         $evenement = new Evenement();
         $evenement->titre = $request->titre;
@@ -93,6 +94,22 @@ class EvenementResource extends JsonResource
         }
 
         return $evenement;
+    }
+
+    public static function updateEvent(EvenementCreateRequest $request, int $id)
+    {
+        Participant::deleteParticipant($id);
+        if (!empty($request->artistes)) {
+            if (is_array($request->artistes[0])) {
+                foreach($request->artistes as $artiste_id) {
+                    Participant::createParticipant($id, $artiste_id[0], $artiste_id[1]);
+                }
+            } else {
+                Participant::createParticipant($id, $request->artistes[0], $request->artistes[1]);
+            }
+        }
+
+        return Evenement::findOrFail($id);
     }
 
 }

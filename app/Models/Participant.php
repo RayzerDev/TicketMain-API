@@ -25,4 +25,8 @@ class Participant extends Model
         $participant->ordre = $ordre;
         $participant->save();
     }
+
+    public static function deleteParticipant($evenement_id) {
+        return self::where('evenement_id', $evenement_id)->delete();
+    }
 }

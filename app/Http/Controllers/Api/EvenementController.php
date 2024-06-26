@@ -13,12 +13,16 @@ class EvenementController extends Controller
         return EvenementResource::index();
     }
 
-    public function details($id) {
+    public function details(int $id) {
         $evenement = Evenement::findOrFail($id);
         return new EvenementResource($evenement);
     }
 
     public function store(EvenementCreateRequest $request) {
         return EvenementResource::createEvent($request);
+    }
+
+    public function update(EvenementCreateRequest $request, int $id) {
+        return EvenementResource::updateEvent($request, $id);
     }
 }

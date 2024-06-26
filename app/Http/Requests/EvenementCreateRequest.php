@@ -36,6 +36,17 @@ class EvenementCreateRequest extends FormRequest
                 ];
             }
         }
+
+        if ($this->routeIs('evenements.update')) {
+            $role = Auth::user()->role;
+            if ($role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
+                return [
+                    'evenement_id' => 'required',
+                    'artiste_id' => 'required',
+                    'ordre' => 'required'
+                ];
+            }
+        }
     }
 
     public function messages(): array {
