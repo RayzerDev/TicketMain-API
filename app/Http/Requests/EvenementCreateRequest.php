@@ -47,6 +47,15 @@ class EvenementCreateRequest extends FormRequest
                 ];
             }
         }
+        if ($this->routeIs('evenements.indexPrix')) {
+            $role = Auth::user()->role;
+            if ($role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN || $role === User::ROLE_ACTIF) {
+                return [
+                    'categorie' => 'required',
+                    'nombre' => 'required'
+                ];
+            }
+        }
     }
 
     public function messages(): array {

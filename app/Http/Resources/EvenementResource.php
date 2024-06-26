@@ -149,4 +149,16 @@ class EvenementResource extends JsonResource
         return Evenement::findOrFail($id);
     }
 
+    public static function indexPrix(int $id)
+    {
+        $role = Auth::user()->role;
+
+        if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
+            $prix = Prix::select('categorie', 'nombre')
+                ->where('evenement_id', $id)
+                ->get();
+            return $prix;
+        }
+    }
+
 }
