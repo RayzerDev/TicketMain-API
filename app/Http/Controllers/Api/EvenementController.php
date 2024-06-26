@@ -28,4 +28,8 @@ class EvenementController extends Controller
     public function indexPrix(int $id) {
         return EvenementResource::indexPrix($id);
     }
+
+    public function indexLieux() {
+
+    }
 }
