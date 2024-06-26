@@ -37,8 +37,8 @@ class EvenementResource extends JsonResource
 
     public static function index()
     {
-        $type = $_GET['type'];
-        $lieu = $_GET['lieu'];
+        $type = $_GET['type'] ?? null;
+        $lieu = $_GET['lieu'] ?? null;
 
         $role = Auth::user()->role;
 
@@ -51,16 +51,17 @@ class EvenementResource extends JsonResource
             $evenements = Evenement::orderBy('date_event', 'desc');
         }
 
+
         if ($type) {
-            $evenements::where('type', $type);
+            $evenements->where('type', $type);
         }
 
         if ($lieu) {
-            $evenements::where('lieu_id', $lieu);
+            $evenements->where('lieu_id', $lieu);
         }
 
         if ($type && $lieu) {
-            $evenements::where('type', $type)
+            $evenements->where('type', $type)
                     ->where('lieu_id', $lieu);
         }
 
