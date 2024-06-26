@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Http\Requests\EvenementCreateRequest;
 use App\Models\Billet;
 use App\Models\Evenement;
+use App\Models\Lieu;
 use App\Models\Participant;
 use App\Models\Prix;
 use App\Models\Reservation;
@@ -34,10 +35,10 @@ class EvenementResource extends JsonResource
         ];
     }
 
-    public static function index(EvenementCreateRequest $request)
+    public static function index()
     {
-        $type = $request->type;
-        $lieu = $request->lieu;
+        $type = $_GET['type'];
+        $lieu = $_GET['lieu'];
 
         $role = Auth::user()->role;
 
@@ -163,9 +164,25 @@ class EvenementResource extends JsonResource
 
     public static function indexLieux()
     {
-        return Evenement::select('lieu_id')
-            ->groupBy('lieu_id')
-            ->get();
+        $role = Auth::user()->role;
+
+        if ($role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
+            $prix = Prix::findOrFail($id);
+            $prix->categorie = $request->categorie;
+            $prix->nombre = $request->nombre;
+            $prix->valeur = $request->valeur;
+            $prix->save();
+        }
+        else {
+            $returnData = array(
+                'status' => 'error',
+                'message' => "Vous n'avez pas les droits"
+            );
+            return Response::json($returnData, 500);
+        }
+
+
+        return $prix;
     }
 
 }
