@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Http\Requests\EvenementCreateRequest;
+use App\Models\Billet;
 use App\Models\Evenement;
 use App\Models\Participant;
 use App\Models\Prix;
@@ -10,6 +11,7 @@ use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class EvenementResource extends JsonResource
@@ -66,18 +68,36 @@ class EvenementResource extends JsonResource
 
     public static function detailsEvent(int $id)
     {
-        $evenement = Evenement::findOrFail($id);
+        $role = Auth::user()->role;
 
-        $reservations = Reservation::where('evenement_id', $id)
-            ->get();
+        if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
+            $listePrix = array();
 
-        $prix = Prix::where('evenement_id', $id)
-            ->first();
+            $reservations = Reservation::where('evenement_id', $id)->get();
 
-        $places = $prix->nombre - $reservations->sum('nb_billets');
-        $evenement->places = $places;
-
-        return $evenement;
+            foreach ($reservations as $reservation) {
+                $billets = Billet::where('reservation_id', $reservation->id)->get();
+                foreach ($billets as $billet) {
+                    $prix = Prix::where('id', $billet->prix_id)->first();
+                    $places_restantes = $prix->nombre - $billet->quantite;
+                    if($places_restantes > 0) {
+                        $listePrix[] = [
+                            'categorie' => $prix->categorie,
+                            'nombre' => $prix->nombre,
+                            'valeur' => $prix->valeur,
+                            'evenement_id' => $prix->evenement_id,
+                            'places_restantes' => $prix->nombre - $billet->quantite
+                        ];
+                    }
+                }
+            }
+            return $listePrix;
+        }
+        $returnData = array(
+            'status' => 'error',
+            'message' => "Vous n'avez pas les droits"
+        );
+        return Response::json($returnData, 500);
     }
 
     public static function createEvent(EvenementCreateRequest $request)
