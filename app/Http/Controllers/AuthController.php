@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ClientUserRequest;
+use App\Http\Resources\ClientProfilResource;
 use App\Http\Resources\ClientResource;
 use App\Http\Resources\UserResource;
 use App\Jobs\ProcessRegister;
@@ -44,20 +45,9 @@ class AuthController extends Controller
         }
         $user = Auth::user();
 
-        if ($user->client == null){
-            return response()->json([
-                'status' => 'success',
-                'user' => new UserResource($user),
-                'authorisation' => [
-                    'token' => $token,
-                    'type' => 'bearer',
-                ]
-            ]);
-        }
-
         return response()->json([
             'status' => 'success',
-            'user' => new ClientResource($user->client),
+            'data' => new UserResource($user),
             'authorisation' => [
                 'token' => $token,
                 'type' => 'bearer',
@@ -71,6 +61,7 @@ class AuthController extends Controller
             'name' => $request->nom . '.' . $request->prenom,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'role' => User::ROLE_ACTIF
         ]);
 
         $client = Client::create([
@@ -88,7 +79,7 @@ class AuthController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'client' => new ClientResource($client),
+            'data' => new UserResource($user),
             'authorisation' => [
                 'token' => $token,
                 'type' => 'bearer',
@@ -110,16 +101,9 @@ class AuthController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->client == null){
-            return response()->json([
-                'status' => 'success',
-                'user' => new UserResource($user),
-            ]);
+        if ($user->client == null) {
+            return new UserResource($user);
         }
-
-        return response()->json([
-            'status' => 'success',
-            'user' => new ClientResource($user->client),
-        ]);
+        return new ClientResource($user->client->load('reservations'));
     }
 }
