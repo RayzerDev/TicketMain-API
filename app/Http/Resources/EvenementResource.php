@@ -161,4 +161,11 @@ class EvenementResource extends JsonResource
         }
     }
 
+    public static function indexLieux()
+    {
+        return Evenement::select('lieu_id')
+            ->groupBy('lieu_id')
+            ->get();
+    }
+
 }
