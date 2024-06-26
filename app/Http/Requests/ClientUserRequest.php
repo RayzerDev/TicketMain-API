@@ -17,17 +17,29 @@ class ClientUserRequest extends FormRequest
 
     public function rules()
     {
-        return [
-            'nom' => 'required|string|between:5,50',
-            'prenom' => 'required|string|between:5,50',
-            'adresse' => 'required|string|max:255',
-            'code_postal' => 'required|string|max:10',
-            'ville' => 'required|string|max:20',
-            'email' => 'required|string|email|max:255|unique:users',
-            'role' => 'required|in:' . User::ROLE_ACTIF . ',' . User::ROLE_NON_ACTIF,
-            'password' => 'string|min:6',
-            'name' => 'required|string|between:5,50',
-        ];
+        if ($this->routeIs('register')) {
+            return [
+                'nom' => 'required|string|between:5,50',
+                'prenom' => 'required|string|between:5,50',
+                'adresse' => 'required|string|max:255',
+                'code_postal' => 'required|string|max:10',
+                'ville' => 'required|string|max:20',
+                'email' => 'required|string|email|max:255|unique:users',
+                'password' => 'string|min:6',
+            ];
+        }else {
+            return [
+                'nom' => 'required|string|between:5,50',
+                'prenom' => 'required|string|between:5,50',
+                'adresse' => 'required|string|max:255',
+                'code_postal' => 'required|string|max:10',
+                'ville' => 'required|string|max:20',
+                'email' => 'required|string|email|max:255|unique:users',
+                'role' => 'required|in:' . User::ROLE_ACTIF . ',' . User::ROLE_NON_ACTIF,
+                'password' => 'string|min:6',
+                'name' => 'required|string|between:5,50',
+            ];
+        }
     }
 
     public function messages(): array
