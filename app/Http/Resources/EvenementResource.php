@@ -2,9 +2,17 @@
 
 namespace App\Http\Resources;
 
+use App\Http\Requests\EvenementCreateRequest;
+use App\Models\Billet;
 use App\Models\Evenement;
+use App\Models\Participant;
+use App\Models\Prix;
+use App\Models\Reservation;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
 
 class EvenementResource extends JsonResource
 {
@@ -25,4 +33,132 @@ class EvenementResource extends JsonResource
             'artistes' => ArtisteResource::collection($this->artistes),
         ];
     }
+
+    public static function index(EvenementCreateRequest $request)
+    {
+        $type = $request->type;
+        $lieu = $request->lieu;
+
+        $role = Auth::user()->role;
+
+        if ((Auth::user() !== null) || ($role === User::ROLE_ACTIF || $role === User::ROLE_NON_ACTIF)) {
+            $evenements = Evenement::where('date_event', '>=', now())
+                ->orderBy('date_event', 'desc');
+        }
+
+        if ($role === User::ROLE_ADMIN || $role === User::ROLE_GESTIONNAIRE) {
+            $evenements = Evenement::orderBy('date_event', 'desc');
+        }
+
+        if ($type) {
+            $evenements::where('type', $type);
+        }
+
+        if ($lieu) {
+            $evenements::where('lieu_id', $lieu);
+        }
+
+        if ($type && $lieu) {
+            $evenements::where('type', $type)
+                    ->where('lieu_id', $lieu);
+        }
+
+        return EvenementResource::collection($evenements->get());
+    }
+
+    public static function detailsEvent(int $id)
+    {
+        $role = Auth::user()->role;
+
+        if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
+            $listePrix = array();
+
+            $reservations = Reservation::where('evenement_id', $id)->get();
+
+            foreach ($reservations as $reservation) {
+                $billets = Billet::where('reservation_id', $reservation->id)->get();
+                foreach ($billets as $billet) {
+                    $prix = Prix::where('id', $billet->prix_id)->first();
+                    $places_restantes = $prix->nombre - $billet->quantite;
+                    if($places_restantes > 0) {
+                        $listePrix[] = [
+                            'categorie' => $prix->categorie,
+                            'nombre' => $prix->nombre,
+                            'valeur' => $prix->valeur,
+                            'evenement_id' => $prix->evenement_id,
+                            'places_restantes' => $prix->nombre - $billet->quantite
+                        ];
+                    }
+                }
+            }
+            return $listePrix;
+        }
+        $returnData = array(
+            'status' => 'error',
+            'message' => "Vous n'avez pas les droits"
+        );
+        return Response::json($returnData, 500);
+    }
+
+    public static function createEvent(EvenementCreateRequest $request)
+    {
+        $evenement = new Evenement();
+        $evenement->titre = $request->titre;
+        $evenement->type = $request->type;
+        $evenement->description = $request->description;
+        $evenement->date_event = $request->date_event;
+        $evenement->lieu_id = $request->lieu_id;
+        $evenement->save();
+
+        if (isset($request->artistes)) {
+            if (is_array($request->artistes[0])) {
+                foreach($request->artistes as $artiste_id) {
+                    Participant::createParticipant($evenement->id, $artiste_id[0], $artiste_id[1]);
+                }
+            } else {
+                Participant::createParticipant($evenement->id, $request->artistes[0], $request->artistes[1]);
+            }
+        }
+
+        if (isset($request->prix)) {
+            if (is_array($request->prix[0])) {
+                foreach($request->prix as $dataPrix) {
+                    Prix::createPrix($evenement->id, $dataPrix[0], $dataPrix[1], $dataPrix[2]);
+                }
+            } else {
+                Prix::createPrix($evenement->id, $request->prix[0], $request->prix[1], $request->prix[2]);
+            }
+        }
+
+        return $evenement;
+    }
+
+    public static function updateEvent(EvenementCreateRequest $request, int $id)
+    {
+        Participant::deleteParticipant($id);
+        if (!empty($request->artistes)) {
+            if (is_array($request->artistes[0])) {
+                foreach($request->artistes as $artiste_id) {
+                    Participant::createParticipant($id, $artiste_id[0], $artiste_id[1]);
+                }
+            } else {
+                Participant::createParticipant($id, $request->artistes[0], $request->artistes[1]);
+            }
+        }
+
+        return Evenement::findOrFail($id);
+    }
+
+    public static function indexPrix(int $id)
+    {
+        $role = Auth::user()->role;
+
+        if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
+            $prix = Prix::select('categorie', 'nombre')
+                ->where('evenement_id', $id)
+                ->get();
+            return $prix;
+        }
+    }
+
 }

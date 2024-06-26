@@ -18,6 +18,16 @@ class Prix extends Model
         'evenement_id',
     ];
 
+    public static function createPrix($evenement_id, $categorie, $nombre, $valeur)
+    {
+        $prix = new Prix();
+        $prix->categorie = $categorie;
+        $prix->nombre = $nombre;
+        $prix->valeur = $valeur;
+        $prix->evenement_id = $evenement_id;
+        $prix->save();
+    }
+
     public function evenement()
     {
         return $this->belongsTo(Evenement::class);
