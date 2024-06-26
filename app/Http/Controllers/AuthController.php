@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ClientUserRequest;
-use App\Http\Resources\ClientProfilResource;
+use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\ClientResource;
 use App\Http\Resources\UserResource;
 use App\Jobs\ProcessRegister;
@@ -104,6 +104,28 @@ class AuthController extends Controller
         if ($user->client == null) {
             return new UserResource($user);
         }
+        return new ClientResource($user->client->load('reservations'));
+    }
+
+    public function update(UpdateUserRequest $request)
+    {
+        $user = Auth::user();
+        $client = $user->client;
+
+        if ($client == null) {
+            return response()->json([
+                'status' => 'Refused',
+                'message' => "Vous n'êtes pas un client",
+            ]);
+        }
+
+        $client->prenom = $request->prenom;
+        $client->nom = $request->nom;
+        $client->adresse = $request->adresse;
+        $client->code_postal = $request->code_postal;
+        $client->ville = $request->ville;
+        $client->save();
+
         return new ClientResource($user->client->load('reservations'));
     }
 }
