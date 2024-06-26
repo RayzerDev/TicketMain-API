@@ -30,7 +30,7 @@ class EvenementController extends Controller
     }
 
     public function indexLieux() {
-
+        return EvenementResource::indexLieux();
     }
 
     public function updatePrix(Request $request, int $id) {
