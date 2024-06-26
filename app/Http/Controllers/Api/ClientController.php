@@ -24,7 +24,22 @@ class ClientController extends Controller
     public function update(ClientUserRequest $request, int $id)
     {
         $client = Client::findOrFail($id);
-        $client->update($request->validated());
+        $validatedData = $request->validated();
+
+        $client->nom = $validatedData['nom'];
+        $client->prenom = $validatedData['prenom'];
+        $client->adresse = $validatedData['adresse'];
+        $client->code_postal = $validatedData['code_postal'];
+        $client->ville = $validatedData['ville'];
+        $client->user->email = $validatedData['email'];
+        $client->user->role = $validatedData['role'];
+        $client->user->name = $validatedData['name'];
+        if (isset($validatedData['password'])) {
+            $client->user->password = $validatedData['password'];
+        }
+
+        $client->save();
+        $client->user->save();
 
         return new ClientResource($client->load('reservations'));
     }
