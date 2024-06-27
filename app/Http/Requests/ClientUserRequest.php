@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Client;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Log;
 
 class ClientUserRequest extends FormRequest
 {
@@ -17,27 +19,31 @@ class ClientUserRequest extends FormRequest
 
     public function rules()
     {
+        $clientId = $this->route('id');
+        $client = Client::findOrFail($clientId);
+        $userId = $client->user->id;
+
         if ($this->routeIs('register')) {
             return [
-                'nom' => 'required|string|between:5,50',
-                'prenom' => 'required|string|between:5,50',
+                'nom' => 'required|string|between:2,50',
+                'prenom' => 'required|string|between:2,50',
                 'adresse' => 'required|string|max:255',
                 'code_postal' => 'required|string|max:10',
-                'ville' => 'required|string|max:20',
+                'ville' => 'required|string|max:50',
                 'email' => 'required|string|email|max:255|unique:users',
                 'password' => 'string|min:6',
             ];
         }else {
             return [
-                'nom' => 'required|string|between:5,50',
-                'prenom' => 'required|string|between:5,50',
+                'nom' => 'required|string|between:2,50',
+                'prenom' => 'required|string|between:2,50',
                 'adresse' => 'required|string|max:255',
                 'code_postal' => 'required|string|max:10',
-                'ville' => 'required|string|max:20',
-                'email' => 'required|string|email|max:255|unique:users',
+                'ville' => 'required|string|max:50',
+                'email' => 'required|string|email|max:255|unique:users,email,' . $userId,
                 'role' => 'required|in:' . User::ROLE_ACTIF . ',' . User::ROLE_NON_ACTIF,
                 'password' => 'string|min:6',
-                'name' => 'required|string|between:5,50',
+                'name' => 'required|string|between:2,50',
             ];
         }
     }
