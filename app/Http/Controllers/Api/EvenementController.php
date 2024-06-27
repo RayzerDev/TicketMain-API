@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\EvenementCreateRequest;
+use App\Http\Requests\EvenementRequest;
 use App\Http\Resources\EvenementResource;
 use Illuminate\Http\Request;
 
@@ -17,15 +17,15 @@ class EvenementController extends Controller
         return EvenementResource::detailsEvent($id);
     }
 
-    public function store(EvenementCreateRequest $request) {
+    public function store(Request $request) {
         return EvenementResource::createEvent($request);
     }
 
-    public function update(EvenementCreateRequest $request, int $id) {
+    public function update(Request $request, int $id) {
         return EvenementResource::updateEvent($request, $id);
     }
 
-    public function updateArtistes(EvenementCreateRequest $request, int $id) {
+    public function updateArtistes(EvenementRequest $request, int $id) {
         return EvenementResource::updateArtistesEvent($request, $id);
     }
 
@@ -47,5 +47,9 @@ class EvenementController extends Controller
 
     public function indexTypes() {
         return EvenementResource::indexTypes();
+    }
+
+    public function indexArtistes() {
+        return EvenementResource::indexArtistes();
     }
 }

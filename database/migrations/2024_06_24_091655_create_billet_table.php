@@ -16,7 +16,7 @@ return new class extends Migration
             $table->integer('prix_id');
             $table->integer('reservation_id');
 
-            $table->foreign('prix_id')->references('id')->on('prix');
+            $table->foreign('prix_id')->references('id')->on('prix')->onDelete('cascade');
             $table->foreign('reservation_id')->references('id')->on('reservation');
 
 
