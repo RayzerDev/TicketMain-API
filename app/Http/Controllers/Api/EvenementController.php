@@ -36,4 +36,12 @@ class EvenementController extends Controller
     public function updatePrix(Request $request, int $id) {
         return EvenementResource::updatePrix($request, $id);
     }
+
+    public function destroy(int $id) {
+        return EvenementResource::deleteEvent($id);
+    }
+
+    public function indexTypes() {
+        return EvenementResource::indexTypes();
+    }
 }

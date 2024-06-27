@@ -202,4 +202,28 @@ class EvenementResource extends JsonResource
         return $prix;
     }
 
+    public static function deleteEvent(int $id) {
+        $role = Auth::user()->role;
+
+        if ($role === User::ROLE_ADMIN) {
+            $evenement = Evenement::findOrFail($id);
+            if (Reservation::where('evenement_id', $id)->exists()) {
+                $returnData = array(
+                    'status' => 'error',
+                    'message' => "Vous ne pouvez pas supprimer cet événement car il y a des réservations"
+                );
+                return Response::json($returnData, 500);
+            }
+            Prix::destroy($evenement->id);
+            $evenement->delete();
+        }
+        else {
+            $returnData = array(
+                'status' => 'error',
+                'message' => "Vous n'avez pas les droits"
+            );
+            return Response::json($returnData, 500);
+        }
+    }
+
 }
