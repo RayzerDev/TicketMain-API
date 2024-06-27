@@ -18,7 +18,7 @@ return new class extends Migration
             $table->integer('valeur');
             $table->integer('evenement_id');
 
-            $table->foreign('evenement_id')->references('id')->on('evenement');
+            $table->foreign('evenement_id')->references('id')->on('evenement')->onDelete('cascade');
 
             $table->timestamps();
         });
