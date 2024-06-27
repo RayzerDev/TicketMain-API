@@ -1,8 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\EvenementController;
-use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -31,11 +31,13 @@ Route::prefix('evenements')->group(function () {
     Route::get('/', [EvenementController::class, 'index'])->name('evenements.index');
     Route::get('/lieux', [EvenementController::class, 'indexLieux'])->name('evenements.lieux');
     Route::get('/{id}', [EvenementController::class, 'details'])->name('evenements.details');
+
+
     Route::get('/prix/{id}', [EvenementController::class, 'indexPrix'])->name('evenements.indexPrix');
 
     Route::post('/', [EvenementController::class, 'store'])->name('evenements.store');
-    Route::put('/prix/{id}', [EvenementController::class, 'updatePrix'])->name('evenements.updatePrix');
     Route::put('/{id}', [EvenementController::class, 'update'])->name('evenements.update');
+    Route::put('/prix/{id}', [EvenementController::class, 'updatePrix'])->name('evenements.updatePrix');
     Route::put('{id}/artistes', [EvenementController::class, 'updateArtistes'])->name('evenements.updateArtistes');
     Route::delete('/{id}', [EvenementController::class, 'destroy'])->name('evenements.destroy');
 });
