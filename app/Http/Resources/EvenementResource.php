@@ -41,9 +41,9 @@ class EvenementResource extends JsonResource
         $type = $_GET['type'] ?? null;
         $lieu = $_GET['lieu'] ?? null;
 
-        $role = Auth::user()->role;
+        $role = Auth::user()->role ?? null;
 
-        if ((Auth::user() !== null) || ($role === User::ROLE_ACTIF || $role === User::ROLE_NON_ACTIF)) {
+        if (($role == null) || ($role === User::ROLE_ACTIF || $role === User::ROLE_NON_ACTIF)) {
             $evenements = Evenement::where('date_event', '>=', now())
                 ->orderBy('date_event', 'desc');
         }
@@ -139,7 +139,14 @@ class EvenementResource extends JsonResource
         return $evenement;
     }
 
-    public static function updateEvent(EvenementCreateRequest $request, int $id)
+    public static function updateEvent(Request $request, int $id)
+    {
+        $evenement = Evenement::findOrFail($id);
+        $evenement->update($request->all());
+    }
+
+
+    public static function updateArtistesEvent(Request $request, int $id)
     {
         Participant::deleteParticipant($id);
         if (!empty($request->artistes)) {
@@ -157,13 +164,20 @@ class EvenementResource extends JsonResource
 
     public static function indexPrix(int $id)
     {
-        $role = Auth::user()->role;
+        $role = Auth::user()->role ?? null;
 
         if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
             $prix = Prix::select('categorie', 'nombre')
                 ->where('evenement_id', $id)
                 ->get();
             return $prix;
+        }
+        else {
+            $returnData = array(
+                'status' => 'error',
+                'message' => "Vous n'avez pas les droits"
+            );
+            return response()->json($returnData, 500);
         }
     }
 
