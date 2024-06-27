@@ -32,6 +32,7 @@ class EvenementResource extends JsonResource
             'date_event' => $this->date_event,
             'lieu' => new LieuResource($this->lieu),
             'artistes' => ArtisteResource::collection($this->artistes),
+            'prix' => PrixResource::collection($this->prix),
         ];
     }
 
@@ -70,7 +71,7 @@ class EvenementResource extends JsonResource
 
     public static function detailsEvent(int $id)
     {
-        $role = Auth::user()->role;
+        $role = Auth::user()->role ?? null;
 
         if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
             $listePrix = array();
@@ -93,13 +94,16 @@ class EvenementResource extends JsonResource
                     }
                 }
             }
-            return $listePrix;
+            $evenement = Evenement::where('id', $id)->first();
+            $evenement->load('prix');
+
+            return new EvenementResource($evenement);
         }
         $returnData = array(
             'status' => 'error',
             'message' => "Vous n'avez pas les droits"
         );
-        return Response::json($returnData, 500);
+        return response()->json($returnData, 500);
     }
 
     public static function createEvent(EvenementCreateRequest $request)
