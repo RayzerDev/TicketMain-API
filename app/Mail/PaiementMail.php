@@ -5,20 +5,28 @@ namespace App\Mail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 
-class ReservationMail extends Mailable
+class PaiementMail extends Mailable
 {
     use Queueable, SerializesModels;
 
     /**
      * Create a new message instance.
      */
-    public function __construct()
+    public $details;
+    public $reservation;
+
+    public function __construct($details, $reservation)
     {
-        //
+        Log::info("Prepare message" . json_encode($details));
+        $this->details = $details;
+        $this->reservation = $reservation;
     }
 
     /**
@@ -27,7 +35,8 @@ class ReservationMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Reservation Mail',
+            from: new Address($this->details['sender']),
+            subject: $this->details['title'],
         );
     }
 
@@ -37,14 +46,14 @@ class ReservationMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'view.name',
+            view: 'emails.paiement',
         );
     }
 
     /**
      * Get the attachments for the message.
      *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
+     * @return array<int, Attachment>
      */
     public function attachments(): array
     {

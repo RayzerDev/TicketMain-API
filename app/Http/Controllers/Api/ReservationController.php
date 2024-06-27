@@ -30,9 +30,9 @@ class ReservationController extends Controller
         ReservationResource::update($request, $id);
     }
 
-    public function changeStatus(ReservationRequest $request, int $id)
+    public function changeStatus(int $id)
     {
-        ReservationResource::changeStatus($request, $id);
+        ReservationResource::changeStatus($id);
     }
 
     public function stats(Request $request, int $id_event)

@@ -3,6 +3,8 @@
 namespace App\Http\Resources;
 
 use App\Http\Requests\ReservationRequest;
+use App\Jobs\ProcessPaiement;
+use App\Jobs\ProcessRegister;
 use App\Models\Client;
 use App\Models\Evenement;
 use App\Models\Prix;
@@ -190,32 +192,24 @@ class ReservationResource extends JsonResource
         ]);
     }
 
-    public static function changeStatus(ReservationRequest $request, int $id)
+    public static function changeStatus(int $id)
     {
-        $user = Auth::user();
-        if ($user->role != User::ROLE_ACTIF) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Unauthorized',
-            ]);
-        }
-
         $reservation = Reservation::find($id);
         if ($reservation->statut == Reservation::EN_ATTENTE) {
             $reservation->update([
-                'statut' => 'Paye',
+                'statut' => 'PAYE',
             ]);
 
-            // TODO : sendPaymentConfirmationEmail($reservation);
+            ProcessPaiement::dispatch($reservation);
 
             return response()->json([
                 'status' => true,
                 'message' => 'Payment confirmed and email sent',
                 'reservation' => new ReservationResource($reservation),
             ]);
-        } elseif ($reservation->statut == 'Paye') {
+        } elseif ($reservation->statut == 'PAYE') {
             $reservation->update([
-                'statut' => 'Billet_Edité',
+                'statut' => 'BILLET_EDITE',
             ]);
 
             // TODO :: sendTicketsEmail($reservation);
@@ -243,8 +237,8 @@ class ReservationResource extends JsonResource
             ->get()->toArray();
 
         $totalBillets = Reservation::where('evenement_id', $id)->sum('nb_billets');
-        $paidBillets = Reservation::where('evenement_id', $id)->where('statut', 'Paye')->sum('nb_billets');
-        $editedBillets = Reservation::where('evenement_id', $id)->where('statut', 'Billet_Edité')->sum('nb_billets');
+        $paidBillets = Reservation::where('evenement_id', $id)->where('statut', 'PAYE')->sum('nb_billets');
+        $editedBillets = Reservation::where('evenement_id', $id)->where('statut', 'BILLET_EDITE')->sum('nb_billets');
 
         $paidBilletsPercent = $totalBillets > 0 ? ($paidBillets / $totalBillets) * 100 : 0;
         $editedBilletsPercent = $totalBillets > 0 ? ($editedBillets / $totalBillets) * 100 : 0;
