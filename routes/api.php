@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ClientController;
-use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Api\ReservationController;
 use App\Http\Controllers\Api\EvenementController;
 use Illuminate\Support\Facades\Route;
