@@ -103,7 +103,7 @@ class EvenementResource extends JsonResource
         return response()->json($returnData, 500);
     }
 
-    public static function createEvent(EvenementRequest $request)
+    public static function createEvent(Request $request)
     {
 
         $role = Auth::user()->role ?? null;
@@ -145,14 +145,14 @@ class EvenementResource extends JsonResource
         }
     }
 
-    public static function updateEvent(EvenementRequest $request, int $id)
+    public static function updateEvent(Request $request, int $id)
     {
         $role = Auth::user()->role ?? null;
 
         if ($role === User::ROLE_ADMIN || $role === User::ROLE_GESTIONNAIRE) {
             $evenement = Evenement::findOrFail($id);
             $evenement->update($request->all());
-            return $evenement;
+            return new EvenementResource($evenement);
         }
         else {
             $returnData = array(
@@ -164,7 +164,7 @@ class EvenementResource extends JsonResource
     }
 
 
-    public static function updateArtistesEvent(EvenementRequest $request, int $id)
+    public static function updateArtistesEvent(Request $request, int $id)
     {
         $role = Auth::user()->role ?? null;
 
@@ -211,7 +211,7 @@ class EvenementResource extends JsonResource
 
     public static function indexLieux()
     {
-        $role = Auth::user()->role;
+        $role = Auth::user()->role ?? null;
 
         if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
             return LieuResource::collection(Lieu::all()->sortBy('nom'));
@@ -225,7 +225,7 @@ class EvenementResource extends JsonResource
         }
     }
 
-    public static function updatePrix(EvenementRequest $request, int $id)
+    public static function updatePrix(Request $request, int $id)
     {
         $role = Auth::user()->role ?? null;
 
