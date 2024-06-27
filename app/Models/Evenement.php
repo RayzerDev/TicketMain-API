@@ -32,8 +32,13 @@ class Evenement extends Model
             ->orderBy('ordre');
     }
 
-    public function reservations()
+    public function prix()
     {
+        return $this->hasMany(Prix::class);
+    }
+
+    public function reservations() {
         return $this->hasMany(Reservation::class);
     }
+
 }
