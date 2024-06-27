@@ -31,4 +31,9 @@ class Evenement extends Model
             ->withPivot('ordre')
             ->orderBy('ordre');
     }
+
+    public function prix()
+    {
+        return $this->hasMany(Prix::class);
+    }
 }
