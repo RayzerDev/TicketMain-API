@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources;
 
-use App\Http\Requests\EvenementRequest;
 use App\Models\Artiste;
 use App\Models\Billet;
 use App\Models\Evenement;
@@ -33,6 +32,7 @@ class EvenementResource extends JsonResource
             'lieu' => new LieuResource($this->lieu),
             'artistes' => ArtisteResource::collection($this->artistes),
             'prix' => PrixResource::collection($this->prix),
+            'places_restantes' => $this->places_restantes
         ];
     }
 
@@ -71,9 +71,9 @@ class EvenementResource extends JsonResource
 
     public static function detailsEvent(int $id)
     {
-        $role = Auth::user()->role ?? null;
-
-        if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
+//        $role = Auth::user()->role ?? null;
+//
+//        if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
         $listePrix = array();
 
         $evenement = Evenement::where('id', $id)->first();
@@ -94,13 +94,13 @@ class EvenementResource extends JsonResource
         }
 
         $evenement->places_restantes = $listePrix;
-        return $evenement;
-        }
-        $returnData = array(
-            'status' => 'error',
-            'message' => "Vous n'avez pas les droits"
-        );
-        return response()->json($returnData, 500);
+        return new EvenementResource($evenement);
+//        }
+//        $returnData = array(
+//            'status' => 'error',
+//            'message' => "Vous n'avez pas les droits"
+//        );
+//        return response()->json($returnData, 500);
     }
 
     public static function createEvent(Request $request)
@@ -192,21 +192,36 @@ class EvenementResource extends JsonResource
 
     public static function indexPrix(int $id)
     {
-        $role = Auth::user()->role ?? null;
+//        $role = Auth::user()->role ?? null;
+//
+//        if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
+            $listePrix = array();
 
-        if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
-            $prix = Prix::select('categorie', 'nombre')
-                ->where('evenement_id', $id)
-                ->get();
-            return $prix;
-        }
-        else {
-            $returnData = array(
-                'status' => 'error',
-                'message' => "Vous n'avez pas les droits"
-            );
-            return response()->json($returnData, 500);
-        }
+            $evenement = Evenement::where('id', $id)->first();
+            $prixes = $evenement->prix;
+
+            foreach ($prixes as $prix) {
+                $total = Billet::where('prix_id', $prix->id)->sum('quantite');
+                $places_restantes = $prix->nombre - $total;
+                if ($places_restantes > 0) {
+                    $listePrix[$prix->id] = [
+                        'categorie' => $prix->categorie,
+                        'nombre' => $prix->nombre,
+                        'valeur' => $prix->valeur,
+                        'evenement_id' => $prix->evenement_id,
+                        'places_restantes' => $places_restantes
+                    ];
+                }
+            }
+            return $listePrix;
+//        }
+//        else {
+//            $returnData = array(
+//                'status' => 'error',
+//                'message' => "Vous n'avez pas les droits"
+//            );
+//            return response()->json($returnData, 500);
+//        }
     }
 
     public static function indexLieux()
