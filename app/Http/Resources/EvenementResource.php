@@ -168,7 +168,7 @@ class EvenementResource extends JsonResource
         $role = Auth::user()->role ?? null;
 
         if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
-            return Lieu::all();
+            return LieuResource::collection(Lieu::all()->sortBy('nom'));
         }
         else {
             $returnData = array(
