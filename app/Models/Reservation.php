@@ -9,6 +9,11 @@ class Reservation extends Model
 {
     use HasFactory;
 
+    const EN_ATTENTE = 'EN_ATTENTE';
+    const PAYE = 'PAYE';
+    const BILLET_EDITE = 'BILLET_EDITE';
+    const ANNULE = 'ANNULE';
+
     protected $table = 'reservation';
 
     protected $fillable = [
@@ -20,8 +25,20 @@ class Reservation extends Model
         'client_id',
     ];
 
+    public function billets()
+    {
+        return $this->belongsToMany(Prix::class, 'billet')
+            -> as('billets')
+            -> withPivot('quantite');
+    }
+
     public function evenement()
     {
         return $this->belongsTo(Evenement::class);
+    }
+
+    public function client()
+    {
+        return $this->belongsTo(Client::class);
     }
 }
