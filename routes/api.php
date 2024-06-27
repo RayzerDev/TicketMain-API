@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\ArtisteController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\ReservationController;
@@ -57,4 +58,20 @@ Route::prefix('reservations')->group(function () {
         ->middleware('auth', 'isActif')->where('reservation', '[0-9]+');
     Route::get('/stats/{id_event}', [ReservationController::class, 'stats'])
         ->middleware('auth','isGestionnaire')->where('id_event', '[0-9]+');
+});
+
+
+// Artistes routes
+
+Route::prefix('artistes')->group(function () {
+    Route::get('/', [ArtisteController::class, 'index'])->name('artistes.index')
+        ->middleware('auth', 'isGestionnaire');
+    Route::get('/{id}', [ArtisteController::class, 'show'])->where('id', '[0-9]+')->name('artistes.show')
+        ->middleware('auth', 'isGestionnaire');
+    Route::post('/', [ArtisteController::class, 'store'])->name('artistes.store')
+        ->middleware('auth', 'isGestionnaire');
+    Route::put('/{id}', [ArtisteController::class, 'update'])->where('id', '[0-9]+')->name('artistes.update')
+        ->middleware('auth', 'isGestionnaire');
+    Route::delete('/{id}', [ArtisteController::class, 'destroy'])->where('id', '[0-9]+')->name('artistes.destroy')
+        ->middleware('auth', 'isGestionnaire');
 });
