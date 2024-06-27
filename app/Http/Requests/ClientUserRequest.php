@@ -19,10 +19,6 @@ class ClientUserRequest extends FormRequest
 
     public function rules()
     {
-        $clientId = $this->route('id');
-        $client = Client::findOrFail($clientId);
-        $userId = $client->user->id;
-
         if ($this->routeIs('register')) {
             return [
                 'nom' => 'required|string|between:2,50',
@@ -34,6 +30,10 @@ class ClientUserRequest extends FormRequest
                 'password' => 'string|min:6',
             ];
         }else {
+            $clientId = $this->route('id');
+            $client = Client::findOrFail($clientId);
+            $userId = $client->user->id;
+
             return [
                 'nom' => 'required|string|between:2,50',
                 'prenom' => 'required|string|between:2,50',
