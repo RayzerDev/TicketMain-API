@@ -25,12 +25,20 @@ class Reservation extends Model
         'client_id',
     ];
 
+    public function billets()
+    {
+        return $this->belongsToMany(Prix::class, 'billet')
+            -> as('billets')
+            -> withPivot('quantite');
+    }
+
     public function evenement()
     {
         return $this->belongsTo(Evenement::class);
     }
-    public function billets()
+
+    public function client()
     {
-        return $this->hasMany(Billet::class);
+        return $this->belongsTo(Client::class);
     }
 }

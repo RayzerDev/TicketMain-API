@@ -13,7 +13,7 @@ class ReservationRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -23,9 +23,8 @@ class ReservationRequest extends FormRequest
      */
     public function rules(): array
     {
-        // TODO : Entrée les bonnes routes pour les validations
-        /*
-        if ($this->routeIs('//')) {
+
+        if ($this->routeIs('/reservations/stat/{id_event}')) {
             return [
                 "statut" => 'required|string|in:paye,billet_edite'
             ];
@@ -43,7 +42,6 @@ class ReservationRequest extends FormRequest
                 'evenement_id' => 'required',
                 'client_id' => 'required',
             ];
-        }*/
-        return [];
+        }
     }
 }

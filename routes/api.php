@@ -1,8 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\ClientController;
-use App\Http\Controllers\Api\EvenementController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Api\EvenementController;
+use App\Http\Controllers\Api\ReservationController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -38,4 +39,22 @@ Route::prefix('evenements')->group(function () {
     Route::put('/{id}', [EvenementController::class, 'update'])->name('evenements.update');
     Route::put('{id}/artistes', [EvenementController::class, 'updateArtistes'])->name('evenements.updateArtistes');
     Route::delete('/{id}', [EvenementController::class, 'destroy'])->name('evenements.destroy');
+});
+
+
+// Reservations routes
+
+Route::prefix('reservations')->group(function () {
+    Route::get('/client/{id}', [ReservationController::class, 'indexClient'])
+        ->middleware('auth', 'isActif')->where('id', '[0-9]+');
+    Route::get('/event/{id}', [ReservationController::class, 'indexEvent'])
+        ->middleware('auth', 'isGestionnaire')->where('id', '[0-9]+');
+    Route::post('/', [ReservationController::class, 'store'])
+        ->middleware('auth','isActif')->middleware('auth','isGestionnaire');
+    Route::put('/{id_reservation}', [ReservationController::class, 'update'])->where('id_reservation', '[0-9]+')
+        ->middleware('auth','isActif')->middleware('auth','isGestionnaire');
+    Route::put('/{id_reservation}/status', [ReservationController::class, 'changeStatus'])
+        ->middleware('auth', 'isActif')->where('reservation', '[0-9]+');
+    Route::get('/stats/{id_event}', [ReservationController::class, 'stats'])
+        ->middleware('auth','isGestionnaire')->where('id_event', '[0-9]+');
 });

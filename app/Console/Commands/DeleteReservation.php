@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Http\Resources\ReservationResource;
 use Illuminate\Console\Command;
 
 class DeleteReservation extends Command
@@ -25,6 +26,6 @@ class DeleteReservation extends Command
      */
     public function handle()
     {
-        //
+        ReservationResource::deleteOldReservations();
     }
 }
