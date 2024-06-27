@@ -74,29 +74,27 @@ class EvenementResource extends JsonResource
         $role = Auth::user()->role ?? null;
 
         if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
-            $listePrix = array();
+        $listePrix = array();
 
-            $reservations = Reservation::where('evenement_id', $id)->get();
-            foreach ($reservations as $reservation) {
-                $billets = Billet::where('reservation_id', $reservation->id)->get();
-                foreach ($billets as $billet) {
-                    $prix = Prix::where('id', $billet->prix_id)->first();
-                    $places_restantes = $prix->nombre - $billet->quantite;
-                    if($places_restantes > 0) {
-                        $listePrix[] = [
-                            'categorie' => $prix->categorie,
-                            'nombre' => $prix->nombre,
-                            'valeur' => $prix->valeur,
-                            'evenement_id' => $prix->evenement_id,
-                            'places_restantes' => $prix->nombre - $billet->quantite
-                        ];
-                    }
-                }
+        $evenement = Evenement::where('id', $id)->first();
+        $prixes = $evenement->prix;
+
+        foreach ($prixes as $prix) {
+            $total = Billet::where('prix_id', $prix->id)->sum('quantite');
+            $places_restantes = $prix->nombre - $total;
+            if ($places_restantes > 0) {
+                $listePrix[$prix->id] = [
+                    'categorie' => $prix->categorie,
+                    'nombre' => $prix->nombre,
+                    'valeur' => $prix->valeur,
+                    'evenement_id' => $prix->evenement_id,
+                    'places_restantes' => $places_restantes
+                ];
             }
-            $evenement = Evenement::where('id', $id)->first();
-            $evenement->load('prix');
+        }
 
-            return new EvenementResource($evenement);
+        $evenement->places_restantes = $listePrix;
+        return $evenement;
         }
         $returnData = array(
             'status' => 'error',
