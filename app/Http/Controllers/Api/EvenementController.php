@@ -25,6 +25,10 @@ class EvenementController extends Controller
         return EvenementResource::updateEvent($request, $id);
     }
 
+    public function updateArtistes(EvenementCreateRequest $request, int $id) {
+        return EvenementResource::updateArtistesEvent($request, $id);
+    }
+
     public function indexPrix(int $id) {
         return EvenementResource::indexPrix($id);
     }
