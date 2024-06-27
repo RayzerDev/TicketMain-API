@@ -36,4 +36,9 @@ class Evenement extends Model
     {
         return $this->hasMany(Prix::class);
     }
+
+    public function reservations() {
+        return $this->hasMany(Reservation::class);
+    }
+
 }
