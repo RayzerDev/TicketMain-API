@@ -28,6 +28,11 @@ class Prix extends Model
         $prix->save();
     }
 
+    public static function destroy($idEvent)
+    {
+        Prix::where('evenement_id', $idEvent)->delete();
+    }
+
     public function evenement()
     {
         return $this->belongsTo(Evenement::class);
