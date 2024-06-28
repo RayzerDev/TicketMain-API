@@ -126,12 +126,14 @@ class EvenementResource extends JsonResource
                 Participant::createParticipant($evenement->id, $request->artistes[0], $request->artistes[1]);
             }
 
-            if (is_array($request->prix[0])) {
-                foreach($request->prix as $dataPrix) {
-                    Prix::createPrix($evenement->id, $dataPrix[0], $dataPrix[1], $dataPrix[2]);
+            if (isset($request->prix)) {
+                if (is_array($request->prix[0])) {
+                    foreach($request->prix as $dataPrix) {
+                        Prix::createPrix($evenement->id, $dataPrix[0], $dataPrix[1], $dataPrix[2]);
+                    }
+                } else {
+                    Prix::createPrix($evenement->id, $request->prix[0], $request->prix[1], $request->prix[2]);
                 }
-            } else {
-                Prix::createPrix($evenement->id, $request->prix[0], $request->prix[1], $request->prix[2]);
             }
 
             return $evenement;
@@ -152,7 +154,7 @@ class EvenementResource extends JsonResource
         if ($role === User::ROLE_ADMIN || $role === User::ROLE_GESTIONNAIRE) {
             $evenement = Evenement::findOrFail($id);
             $evenement->update($request->all());
-            return new EvenementResource($evenement);
+            return new EvenementResource(Evenement::find($id));
         }
         else {
             $returnData = array(
