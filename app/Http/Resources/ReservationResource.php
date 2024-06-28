@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Http\Requests\ReservationRequest;
+use App\Jobs\ProcessBilletEdite;
 use App\Jobs\ProcessPaiement;
 use App\Jobs\ProcessRegister;
 use App\Models\Client;
@@ -212,7 +213,7 @@ class ReservationResource extends JsonResource
                 'statut' => 'BILLET_EDITE',
             ]);
 
-            // TODO :: sendTicketsEmail($reservation);
+            ProcessBilletEdite::dispatch($reservation);
 
             return response()->json([
                 'status' => true,
