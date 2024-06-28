@@ -15,6 +15,13 @@ use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * @group Authentification
+ *
+ * Gestion de l'authentification
+ *
+ * APIs pour l'authentification des utilisateurs.
+ */
 class AuthController extends Controller
 {
     public static function middleware(): array
@@ -25,6 +32,30 @@ class AuthController extends Controller
         ];
     }
 
+    /**
+     * Connexion
+     *
+     * Permet de s'authentifier à l'application et renvoie un token.
+     *
+     * @bodyParam email string required L'email de l'utilisateur. Example: admin@gmail.com
+     * @bodyParam password string required Le mot de passe de l'utilisateur. Example: password
+     *
+     * @response {
+     *   "status": "success",
+     *   "data": {
+     *     "id": 1,
+     *     "name": "Louis.krmk",
+     *     "email": "louis.krmk@example.com",
+     *     "role": "ACTIF",
+     *     "created_at": "2021-01-01 00:00:00",
+     *     "updated_at": "2021-01-01 00:00:00"
+     *   },
+     *   "authorisation": {
+     *     "token": "token",
+     *     "type": "bearer"
+     *   }
+     * }
+     */
     public function login(Request $request)
     {
         $request->validate([
@@ -56,6 +87,34 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Inscription
+     *
+     * Inscrit un nouvel utilisateur et renvoie un token.
+     *
+     * @bodyParam nom string required Le nom de l'utilisateur. Exemple: Bernard
+     * @bodyParam prenom string required Le prénom de l'utilisateur. Exemple: Mattéo
+     * @bodyParam email string required L'email de l'utilisateur. Exemple: matteo.bernard@lenrek.com
+     * @bodyParam password string required Le mot de passe de l'utilisateur. Exemple: grosSecret
+     * @bodyParam adresse string required L'adresse de l'utilisateur. Exemple: 123 Rue Principale
+     * @bodyParam code_postal string required Le code postal de l'utilisateur. Exemple: 12345
+     * @bodyParam ville string required La ville de l'utilisateur. Exemple: Paris
+     *
+     * @response {
+     *   "status": "success",
+     *   "data": {
+     *     "id": 1,
+     *     "name": "bernard.matteo",
+     *     "email": "matteo.bernard@lenrek",
+     *     "created_at": "2024-01-01 00:00:00",
+     *     "updated_at": "2024-01-01 00:00:00"
+     *   },
+     *   "authorisation": {
+     *     "token": "token",
+     *     "type": "bearer"
+     *   }
+     * }
+     */
     public function register(ClientUserRequest $request)
     {
         $user = User::create([
@@ -88,6 +147,16 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Déconnexion
+     *
+     * Déconnecte l'utilisateur actuellement authentifié.
+     *
+     * @response {
+     *   "status": "success",
+     *   "message": "Déconnecté avec succès"
+     * }
+     */
     public function logout(Request $request)
     {
         Auth::logout();
@@ -98,6 +167,29 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Profil
+     *
+     * Renvoie les informations de l'utilisateur actuellement authentifié.
+     *
+     * @response {
+     *
+     *   "id": 1,
+     *   "nom": "bernard.matteo",
+     *   "prenom": "matteo.bernard@lenrek",
+     *   "created_at": "2024-01-01 00:00:00",
+     *   "updated_at": "2024-01-01 00:00:00"
+     * }
+     *
+     * @response {
+     *      "id": 1,
+     *      "name": "Louis.krmk",
+     *      "email": "louis.krmk@example.com",
+     *      "role": "ACTIF",
+     *      "created_at": "2021-01-01 00:00:00",
+     *      "updated_at": "2021-01-01 00:00:00"
+     *  }
+     */
     public function me(Request $request)
     {
         $user = Auth::user();
@@ -108,6 +200,30 @@ class AuthController extends Controller
         return new ClientResource($user->client->load('reservations'));
     }
 
+    /**
+     * Mise à jour
+     *
+     * Met à jour les informations de l'utilisateur actuellement authentifié.
+     *
+     * @bodyParam prenom string required Le prénom de l'utilisateur. Exemple: Mattéo
+     * @bodyParam nom string required Le nom de l'utilisateur. Exemple: Bernard
+     * @bodyParam adresse string required L'adresse de l'utilisateur. Exemple: 123 Rue Principale
+     * @bodyParam code_postal string required Le code postal de l'utilisateur. Exemple: 12345
+     * @bodyParam ville string required La ville de l'utilisateur. Exemple: Paris
+     *
+     * @response {
+     *   "id": 1,
+     *   "name": "bernard.matteo",
+     *   "email": "matteo.bernard@lenrek",
+     *   "created_at": "2024-01-01 00:00:00",
+     *   "updated_at": "2024-01-01 00:00:00"
+     * }
+     *
+     * @response 404 {
+     *   "status": "Refused",
+     *   "message": "Vous n'êtes pas un client"
+     * }
+     */
     public function update(UpdateUserRequest $request)
     {
         $user = Auth::user();
