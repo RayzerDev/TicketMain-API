@@ -56,6 +56,7 @@ class EvenementRequest extends FormRequest
                 ];
             }
         }
+        return [];
     }
 
     public function messages(): array {
