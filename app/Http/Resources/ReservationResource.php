@@ -41,25 +41,7 @@ class ReservationResource extends JsonResource
     public static function indexClientReservation(int $id)
     {
         $client = Client::find($id);
-        $reservations = $client->reservations;
-
-        return $reservations->map(function ($reservation) {
-            $billets = $reservation->billets->map(function ($billet) {
-                return [
-                    'categorie' => $billet->categorie,
-                    'quantite' => $billet->billets->quantite,
-                    'prix_unitaire' => $billet->valeur,
-                ];
-            });
-
-            return response()->json([
-                'id' => $reservation->id,
-                'date_res' => $reservation->date_res,
-                'statut' => $reservation->statut,
-                'montant' => $reservation->montant,
-                'billets' => $billets,
-            ]);
-        });
+        return $client->reservations;
     }
 
     public static function indexEventReservation(Request $request,int $id) {
@@ -73,23 +55,7 @@ class ReservationResource extends JsonResource
             $reservations = $reservations->where('client_id', $request->client);
         }
         if (count($reservations) > 0) {
-            return $reservations->map(function ($reservation) {
-                $billets = $reservation->billets->map(function ($billet) {
-                    return [
-                        'categorie' => $billet->categorie,
-                        'quantite' => $billet->billets->quantite,
-                        'prix_unitaire' => $billet->valeur,
-                    ];
-                });
-
-                return response()->json([
-                    'id' => $reservation->id,
-                    'date_res' => $reservation->date_res,
-                    'statut' => $reservation->statut,
-                    'montant' => $reservation->montant,
-                    'billets' => $billets,
-                ]);
-            });
+            return $reservations;
         } else {
             return response()->json([
                 'message' => 'No reservations found for this event',
