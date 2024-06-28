@@ -71,9 +71,9 @@ class EvenementResource extends JsonResource
 
     public static function detailsEvent(int $id)
     {
-//        $role = Auth::user()->role ?? null;
-//
-//        if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
+        $role = Auth::user()->role ?? null;
+
+        if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
         $listePrix = array();
 
         $evenement = Evenement::where('id', $id)->first();
@@ -95,12 +95,12 @@ class EvenementResource extends JsonResource
 
         $evenement->places_restantes = $listePrix;
         return new EvenementResource($evenement);
-//        }
-//        $returnData = array(
-//            'status' => 'error',
-//            'message' => "Vous n'avez pas les droits"
-//        );
-//        return response()->json($returnData, 500);
+        }
+        $returnData = array(
+            'status' => 'error',
+            'message' => "Vous n'avez pas les droits"
+        );
+        return response()->json($returnData, 500);
     }
 
     public static function createEvent(Request $request)
@@ -194,9 +194,9 @@ class EvenementResource extends JsonResource
 
     public static function indexPrix(int $id)
     {
-//        $role = Auth::user()->role ?? null;
-//
-//        if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
+        $role = Auth::user()->role ?? null;
+
+        if ($role === User::ROLE_ACTIF || $role === User::ROLE_GESTIONNAIRE || $role === User::ROLE_ADMIN) {
             $listePrix = array();
 
             $evenement = Evenement::where('id', $id)->first();
@@ -216,14 +216,14 @@ class EvenementResource extends JsonResource
                 }
             }
             return $listePrix;
-//        }
-//        else {
-//            $returnData = array(
-//                'status' => 'error',
-//                'message' => "Vous n'avez pas les droits"
-//            );
-//            return response()->json($returnData, 500);
-//        }
+        }
+        else {
+            $returnData = array(
+                'status' => 'error',
+                'message' => "Vous n'avez pas les droits"
+            );
+            return response()->json($returnData, 500);
+        }
     }
 
     public static function indexLieux()
