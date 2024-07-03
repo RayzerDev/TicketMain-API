@@ -40,7 +40,7 @@ class ReservationController extends Controller
      */
     public function indexEvent(Request $request, int $id)
     {
-        return ReservationResource::indexEventReservation($request,$id);
+        return ReservationResource::indexEventReservation($request, $id);
     }
 
     /**
@@ -100,5 +100,31 @@ class ReservationController extends Controller
     public function stats(Request $request, int $id_event)
     {
         return ReservationResource::stats($id_event);
+    }
+
+    /**
+     * Génère un code QR pour une réservation
+     *
+     * Génère un code QR pour une réservation spécifique.
+     *
+     * @authenticated
+     * @urlParam id_reservation required L'ID de la réservation. Example: 1
+     */
+    public function generateQrCode(int $id_reservation)
+    {
+        return ReservationResource::generateQrCode($id_reservation);
+    }
+
+    /**
+     * Vérifie un code QR pour une réservation
+     *
+     * Vérifie un code QR pour une réservation spécifique.
+     *
+     * @authenticated
+     * @urlParam qr_code required Le code QR de la réservation. Example: 1
+     */
+    public function verifyQrCode(Request $request)
+    {
+        return ReservationResource::verifyQrCode($request);
     }
 }

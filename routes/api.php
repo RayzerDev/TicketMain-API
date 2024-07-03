@@ -58,6 +58,10 @@ Route::prefix('reservations')->group(function () {
         ->middleware('auth', 'isActif')->where('reservation', '[0-9]+');
     Route::get('/stats/{id_event}', [ReservationController::class, 'stats'])
         ->middleware('auth','isGestionnaire')->where('id_event', '[0-9]+');
+    Route::get('/generate-qr-code/{id_reservation}', [ReservationController::class, 'generateQrCode'])
+        ->middleware('auth','isActif')->where('id_reservation', '[0-9]+');
+    Route::post('/verify-qr-code', [ReservationController::class, 'verifyQrCode'])
+        ->middleware('auth','isGestionnaire');
 });
 
 

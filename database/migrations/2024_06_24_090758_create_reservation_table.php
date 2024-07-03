@@ -19,7 +19,8 @@ return new class extends Migration
             $table->enum('statut', ['EN_ATTENTE', 'PAYE', 'ANNULE', 'BILLET_EDITE']);
             $table->integer('evenement_id');
             $table->integer('client_id');
-
+            $table->string('qr_token')->nullable();
+            $table->boolean('est_utilise')->default(false);
             $table->foreign('evenement_id')->references('id')->on('evenement');
             $table->foreign('client_id')->references('id')->on('client');
             $table->timestamps();

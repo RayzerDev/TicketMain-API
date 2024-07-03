@@ -5,7 +5,6 @@ namespace App\Http\Resources;
 use App\Http\Requests\ReservationRequest;
 use App\Jobs\ProcessBilletEdite;
 use App\Jobs\ProcessPaiement;
-use App\Jobs\ProcessRegister;
 use App\Models\Client;
 use App\Models\Evenement;
 use App\Models\Prix;
@@ -16,7 +15,11 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use LaravelQRCode\Facades\QRCode;
+use Str;
 
 class ReservationResource extends JsonResource
 {
@@ -232,5 +235,93 @@ class ReservationResource extends JsonResource
         Reservation::where('statut', 'EN_ATTENTE')
             ->where('created_at', '<', Carbon::now()->subHours(12))
             ->delete();
+    }
+
+    public static function generateQrCode(int $id_reservation): JsonResponse
+    {
+        $reservation = Reservation::find($id_reservation);
+
+        if (!in_array(Auth::user()->role, [User::ROLE_ADMIN, User::ROLE_GESTIONNAIRE])) {
+            if ($reservation->client->id != Auth::user()->client->id) {
+                return response()->json(['status' => false, 'message' => 'Vous n\'êtes pas autorisé à accéder à cette ressource'], 403);
+            }
+        }
+
+        if (!$reservation) {
+            return response()->json(['status' => false, 'message' => 'Reservation pas trouvée'], 404);
+        }
+        if ($reservation->statut != 'BILLET_EDITE') {
+            return response()->json(['status' => false, 'message' => 'Reservation pas trouvée'], 404);
+        }
+
+        $token = Str::random(32);
+        $timestamp = now()->addMinutes(10)->timestamp;
+
+        $reservation->qr_token = $token;
+
+        $reservation->save();
+
+        $data = json_encode(['token' => $token, 'timestamp' => $timestamp]);
+        $encryptedData = Crypt::encrypt($data);
+
+        QRCode::text($encryptedData)
+            ->setSize(400)
+            ->setOutfile(Storage::disk("public")->path('qrcodes/' . $id_reservation . '.png'))
+            ->png();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'QR Code généré avec succès',
+            'qr_code_url' => asset('storage/qrcodes/' . $id_reservation . '.png'),
+        ]);
+    }
+
+    public static function verifyQrCode(Request $request): JsonResponse
+    {
+        $qr_code = $request->input('qr_code');
+        try {
+            $decryptedData = Crypt::decrypt($qr_code);
+            $data = json_decode($decryptedData, true);
+
+            if (!$data || !isset($data['token']) || !isset($data['timestamp'])) {
+                throw new \Exception('QR Code invalide');
+            }
+
+            $currentTimestamp = now()->timestamp;
+            if ($currentTimestamp > $data['timestamp']) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'QR Code expiré',
+                ]);
+            }
+
+            $reservation = Reservation::where('qr_token', $data['token'])->first();
+            if ($reservation) {
+                if ($reservation->est_utilise) {
+                    return response()->json([
+                        'status' => false,
+                        'message' => 'QR Code déjà utilisé',
+                    ]);
+                }
+                $reservation->est_utilise = true;
+                $reservation->save();
+
+                return response()->json([
+                    'status' => true,
+                    'message' => 'QR Code vérifié avec succès',
+                    'reservation' => new ReservationResource($reservation),
+                ]);
+            } else {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'QR Code invalide',
+                ]);
+            }
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'QR Code invalide ou erreur de déchiffrement',
+            ]);
+        }
     }
 }
