@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Billet;
 use App\Models\User;
+
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -20,12 +21,12 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             ClientSeeder::class,
             ArtisteSeeder::class,
-            BilletSeeder::class,
-            EvenementSeeder::class,
             LieuSeeder::class,
-            ParticipantSeeder::class,
+            EvenementSeeder::class,
             PrixSeeder::class,
+            ParticipantSeeder::class,
             ReservationSeeder::class,
+            BilletSeeder::class,
         ]);
     }
 }

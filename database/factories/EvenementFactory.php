@@ -18,7 +18,7 @@ class EvenementFactory extends Factory
      */
     public function definition(): array
     {
-        $lieu = Lieu::factory()->create();
+        $lieu = Lieu::inRandomOrder()->first();
         return [
             'titre' => $this->faker->sentence(4),
             'type' => $this->faker->randomElement(['THEATRE', 'CINEMA', 'CONCERT', 'FESTIVAL', 'COMPETITION']),

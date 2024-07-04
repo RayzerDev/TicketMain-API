@@ -18,8 +18,8 @@ class ReservationFactory extends Factory
      */
     public function definition(): array
     {
-        $evenement = Evenement::factory()->create();
-        $client = Client::factory()->create();
+        $evenement = Evenement::inRandomOrder()->first();
+        $client = Client::inRandomOrder()->first();
 
         return [
             'date_res' => $this->faker->dateTime(),

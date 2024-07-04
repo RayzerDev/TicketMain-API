@@ -14,7 +14,7 @@ class ReservationSeeder extends Seeder
     public function run(): void
     {
         Reservation::factory()
-            ->count(10)
+            ->count(40)
             ->create();
     }
 }

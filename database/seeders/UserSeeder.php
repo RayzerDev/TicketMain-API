@@ -15,9 +15,7 @@ class UserSeeder extends Seeder
 
         $users = array(
             array('name'=>"admin", 'role'=>User::ROLE_ADMIN, 'mdp'=>'password'),
-            array('name'=>"gestionaire", 'role'=>User::ROLE_GESTIONNAIRE, 'mdp'=>'password'),
-            array('name'=>"non_actif", 'role'=>User::ROLE_NON_ACTIF, 'mdp'=>'password'),
-            array('name'=>"actif", 'role'=>User::ROLE_ACTIF, 'mdp'=>'password'));
+            array('name'=>"gestionaire", 'role'=>User::ROLE_GESTIONNAIRE, 'mdp'=>'password'));
 
         foreach ($users as $user) {
             User::factory([

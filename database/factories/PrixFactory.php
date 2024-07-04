@@ -18,7 +18,7 @@ class PrixFactory extends Factory
      */
     public function definition(): array
     {
-        $evenement = Evenement::factory()->create();
+        $evenement = Evenement::inRandomOrder()->first();
         return [
             'categorie' => $this->faker->word,
             'nombre' => $this->faker->randomNumber(2),

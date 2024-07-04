@@ -18,8 +18,8 @@ class BilletFactory extends Factory
      */
     public function definition(): array
     {
-        $prix = Prix::factory()->create();
-        $reservation = Reservation::factory()->create();
+        $prix = Prix::inRandomOrder()->first();
+        $reservation = Reservation::inRandomOrder()->first();
         return [
             'quantite' => $this->faker->randomNumber(2),
             'prix_id' => $prix->id,
