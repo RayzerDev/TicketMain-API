@@ -44,7 +44,11 @@ class ReservationResource extends JsonResource
     public static function indexClientReservation(int $id)
     {
         $client = Client::find($id);
-        return $client->reservations;
+        $reservations = $client->reservations;
+
+        $reservations->load('evenement');
+
+        return $reservations;
     }
 
     public static function indexEventReservation(Request $request,int $id) {
@@ -251,7 +255,7 @@ class ReservationResource extends JsonResource
             return response()->json(['status' => false, 'message' => 'Reservation pas trouvée'], 404);
         }
         if ($reservation->statut != 'BILLET_EDITE') {
-            return response()->json(['status' => false, 'message' => 'Reservation pas trouvée'], 404);
+            return response()->json(['status' => false, 'message' => 'Billet de la réservation non édité.'], 404);
         }
 
         $token = Str::random(32);
@@ -264,15 +268,10 @@ class ReservationResource extends JsonResource
         $data = json_encode(['token' => $token, 'timestamp' => $timestamp]);
         $encryptedData = Crypt::encrypt($data);
 
-        QRCode::text($encryptedData)
-            ->setSize(400)
-            ->setOutfile(Storage::disk("public")->path('qrcodes/' . $id_reservation . '.png'))
-            ->png();
-
         return response()->json([
             'status' => true,
             'message' => 'QR Code généré avec succès',
-            'qr_code_url' => asset('storage/qrcodes/' . $id_reservation . '.png'),
+            'qr_code' => $encryptedData,
         ]);
     }
 
@@ -306,15 +305,18 @@ class ReservationResource extends JsonResource
                 $reservation->est_utilise = true;
                 $reservation->save();
 
+                $reservationResource = new ReservationResource($reservation);
+                $reservationData = $reservationResource->toArray(request());
+
                 return response()->json([
                     'status' => true,
-                    'message' => 'QR Code vérifié avec succès',
-                    'reservation' => new ReservationResource($reservation),
+                    'message' => 'QR Code vérifié avec succès. \n Informations de la réservation : ' . json_encode($reservationData),
+                    'reservation' => $reservationResource,
                 ]);
             } else {
                 return response()->json([
                     'status' => false,
-                    'message' => 'QR Code invalide',
+                    'message' => 'Pas de réservation trouvée pour ce QR Code',
                 ]);
             }
         } catch (\Exception $e) {
