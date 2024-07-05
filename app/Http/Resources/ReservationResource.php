@@ -17,8 +17,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use LaravelQRCode\Facades\QRCode;
 use Str;
 
 class ReservationResource extends JsonResource
@@ -43,15 +41,25 @@ class ReservationResource extends JsonResource
 
     public static function indexClientReservation(int $id)
     {
-        $client = Client::find($id);
-        $reservations = $client->reservations;
+        if (Auth::user()->role == User::ROLE_ACTIF && Auth::user()->client->id == $id) {
+            $client = Auth::user()->client->id;
+        } elseif (Auth::user()->role == User::ROLE_GESTIONNAIRE || Auth::user()->role == User::ROLE_ADMIN) {
+            $client = Client::find($id);
+        } else {
+            return response()->json([
+                'message' => "Vous n'êtes pas autorisé à accéder à cette ressource",
+            ]);
+        }
+
+        $reservations = $client->reservations()->where('est_utilise', '!=', 1)->get();
 
         $reservations->load('evenement');
 
-        return $reservations;
+        return ReservationResource::collection($reservations);
     }
 
-    public static function indexEventReservation(Request $request,int $id) {
+    public static function indexEventReservation(Request $request, int $id)
+    {
         $event = Evenement::find($id);
         $reservations = $event->reservations()->get();
 
